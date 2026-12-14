@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job search as analytics</title>
+<meta name="claude:search" content="A long-form article with live sample visuals about turning a job search into an analytics product: a scoring dashboard that rates each posting, checks pay and sponsorship gates, and tailors a resume. Includes a score ring, radar, pay track, compare view, trends and a searchable sample pipeline. Reads like a product essay or LinkedIn long post.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* layout idea: one reading column, figures breaking wider, each visual sits directly under the section it explains */
+:root{--bg:#f6f5f1;--surface:#ffffff;--ink:#16161d;--mute:#5d5e6b;--line:#dcdbd3;--accent:#4b49e8;--accent-soft:#e9e9fd;--good:#13805a;--warn:#b5700a;--bad:#c23a3a;--good-bg:#dff3ea;--warn-bg:#fbeed5;--bad-bg:#f9e0e0;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Source Serif 4",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d14;--surface:#161621;--ink:#ecebf4;--mute:#a1a2b3;--line:#2a2a3a;--accent:#8e8cff;--accent-soft:#25254a;--good:#4fd6a0;--warn:#f0b24f;--bad:#f07474;--good-bg:#143429;--warn-bg:#3a2c12;--bad-bg:#3d1b1b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0d14;--surface:#161621;--ink:#ecebf4;--mute:#a1a2b3;--line:#2a2a3a;--accent:#8e8cff;--accent-soft:#25254a;--good:#4fd6a0;--warn:#f0b24f;--bad:#f07474;--good-bg:#143429;--warn-bg:#3a2c12;--bad-bg:#3d1b1b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 var(--body);-webkit-font-smoothing:antialiased}
+.bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:9}
+.top{max-width:1040px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.tg{font:600 13px var(--display);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:99px;cursor:pointer}
+.tg:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+.wide{max-width:1000px;margin:0 auto;padding:0 20px}
+h1{font:800 clamp(34px,6vw,60px)/1.04 var(--display);letter-spacing:-.025em;margin:18px 0 22px;text-wrap:balance}
+h2{font:700 clamp(26px,4vw,36px)/1.12 var(--display);letter-spacing:-.02em;margin:64px 0 14px;text-wrap:balance}
+h3{font:700 22px/1.2 var(--display);margin:0 0 8px;display:flex;align-items:center;gap:12px}
+h3 .n{font:500 13px var(--mono);color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:6px}
+p{margin:0 0 18px}
+.lede{font-size:22px;color:var(--ink)}
+.by{font:500 14px var(--display);color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.by b{color:var(--ink)}
+.sec{padding-top:46px;border-top:1px solid var(--line);margin-top:46px}
+.sec:first-of-type{margin-top:30px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin:22px 0 6px}
+.cap{font:500 12px var(--mono);color:var(--mute);margin:10px 4px 0;letter-spacing:.02em}
+.sample{display:inline-block;font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:3px 8px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--display);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.g{background:var(--good-bg);color:var(--good)}.w{background:var(--warn-bg);color:var(--warn)}.b{background:var(--bad-bg);color:var(--bad)}.a{background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;font:800 36px var(--display)}
+.sum{flex:1;min-width:220px}
+.sum .vd{font:800 26px/1.1 var(--display);margin-bottom:6px}
+.sum .sm{font-size:16px;color:var(--mute);line-height:1.5}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.g3{grid-template-columns:repeat(3,1fr)}@media(max-width:560px){.g3{grid-template-columns:repeat(2,1fr)}}
+.gate{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.gate small{display:block;font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.gate b{font:700 17px var(--display)}
+.gate.m b{color:var(--good)}.gate.p b{color:var(--warn)}
+.gate span{display:block;font-size:14px;color:var(--mute);margin-top:2px;line-height:1.35}
+.radarw{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:center}
+@media(max-width:620px){.radarw{grid-template-columns:1fr}}
+.dim{display:grid;grid-template-columns:1fr 38px;gap:2px 10px;font-size:15px;margin-bottom:9px}
+.dim i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--line);position:relative;overflow:hidden}
+.dim i s{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:9px}
+.dim em{font:500 13px var(--mono);font-style:normal;text-align:right}
+.dim span{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+td small{display:block;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+.scroll table{min-width:520px}
+.pay svg{width:100%;height:auto;display:block}
+.cmp{display:grid;gap:14px}
+.cr{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:14px}
+.cr .lab{font:600 12px var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.bars{display:grid;gap:5px}
+.bars div{display:flex;align-items:center;gap:8px}
+.bars i{height:12px;border-radius:6px;display:block}
+.bars b{font:500 12px var(--mono)}
+.sel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+select,input[type=search]{font:500 15px var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.leg{display:flex;gap:14px;font:600 12px var(--display);color:var(--mute);margin-bottom:6px}
+.leg u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;text-decoration:none}
+.tr{display:grid;grid-template-columns:minmax(120px,1.4fr) 3fr 40px;gap:10px;align-items:center;margin-bottom:10px;font-size:15px}
+.tr i{height:10px;border-radius:6px;background:var(--line);display:block;position:relative;overflow:hidden}
+.tr s{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:6px}
+.tr em{font:500 13px var(--mono);font-style:normal;text-align:right}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:600 13px var(--display);border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tools input{flex:1;min-width:180px}
+.dock{display:flex;gap:14px;flex-wrap:wrap}
+.mini{flex:1;min-width:220px;border-radius:14px;padding:16px;border:1px solid var(--line)}
+.mini.d{background:#0d0d14;color:#ecebf4}.mini.l{background:#f6f5f1;color:#16161d}
+.mini .t{font:700 13px var(--display);margin-bottom:10px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.mini .bx{border-radius:10px;padding:10px 12px;margin-bottom:8px;font:600 14px var(--display)}
+.mini.d .bx{background:#1d1d2c;border:1px solid #2c2c40}.mini.l .bx{background:#fff;border:1px solid #dcdbd3}
+.mini .bx span{display:block;font:400 13px var(--body);opacity:.7}
+.quote{font:700 clamp(22px,3.4vw,30px)/1.25 var(--display);letter-spacing:-.01em;margin:36px 0;padding-left:18px;border-left:4px solid var(--accent);text-wrap:balance}
+.quote.close{font-size:22px;font-weight:600;line-height:1.45}
+.eq{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:6px}
+.eq>div{flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.eq small{display:block;font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.eq b{font:800 28px var(--display)}
+.eq .op{flex:none;min-width:0;border:0;background:none;display:grid;place-items:center;font:700 24px var(--display);color:var(--mute);padding:0 2px}
+ul.l{padding-left:0;list-style:none;display:grid;gap:12px;margin:0 0 20px}
+ul.l li{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:17px;line-height:1.5}
+ul.l li b{font-family:var(--display)}
+.tags{font:600 16px var(--display);color:var(--accent);margin:34px 0 10px}
+.foot{max-width:720px;margin:0 auto;padding:0 20px 80px;font:500 13px var(--display);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="top"><span>Build in public</span><button class="tg" id="tg" type="button">Light / dark</button></div>
+
+<header class="wrap">
+<h1>I turned my job search into an analytics product. Here is what I built and where it is going</h1>
+<div class="by"><b>Tarun Palthi</b><span>·</span><span>Analytics leader</span><span>·</span><span>All visuals use sample data and fictional companies</span></div>
+<p class="lede">A job search is a messy data problem. Postings live in browser tabs, notes live in my head, and every role gets judged by gut feel on a different day. After years of building dashboards and running experiments for a living, I realized I was treating my own search like the thing I tell stakeholders not to do: deciding without a framework.</p>
+<p class="lede">So I built one, with Claude.</p>
+</header>
+
+<main>
+<section class="wrap sec">
+<h2 style="margin-top:0">What it does</h2>
+<p>Every time I drop in a job posting, the system produces three things: a full evaluation, a tailored two-page resume, and a one-page cover letter. Everything lands in one dashboard I call the Job Evaluation Copilot.</p>
+<p>The evaluation covers 11 sections, from the role overview and skills fit to gaps, pay, location, and interview strategy.</p>
+<p>The short video walks through it, using sample data and fictional companies. Here is what each part of the dashboard does and why it matters to me.</p>
+</section>
+
+<section class="wrap sec" id="verdict">
+<h3><span class="n">01</span>The verdict</h3>
+<p>The first thing I see is one number, the Application Worth score, with a plain call: Strongly Apply, Apply Strategically, Apply with Caution, or Do Not Prioritize. It also shows where the role ranks in my pipeline. This is the section that stops me from spending an evening on a role that only looks good on paper.</p>
+</section>
+<div class="wide"><div class="fig">
+<span class="sample">Sample data</span>
+<div class="row">
+<div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fa3ff"/><stop offset="1" stop-color="#8e6bff"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="rc" cx="60" cy="60" r="52" fill="none" stroke="url(#gr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="39.2"/></svg><div class="v">88%</div></div>
+<div class="sum"><div class="vd">Strongly Apply, priority High</div><div class="sm">Director, Customer Analytics · Brightwave Retail · Jersey City, NJ<br>Rank 1 of 12 in the pipeline</div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span class="pill g">5 gates met</span><span class="pill w">1 partial</span><span class="pill a">0 to research</span><span class="pill b">0 failed</span></div></div>
+</div>
+<div class="cap">APPLICATION WORTH · 50% SKILLS FIT 84 + 50% TARGETING 92 = 88</div>
+</div></div>
+
+<section class="wrap sec" id="gates">
+<h3><span class="n">02</span>The six gates</h3>
+<p>Before skills even matter, a role has to clear six practical checks: pay, sponsorship, employment type, location, work arrangement, and must-have qualifications. Each is marked Meets, Partial, Misses, or Not stated. Anything the posting leaves out is flagged for me to research, never guessed.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span>
+<div class="gates g3">
+<div class="gate m"><small>Pay vs floor</small><b>Meets</b><span>$175K to $205K</span></div>
+<div class="gate m"><small>Sponsorship</small><b>Meets</b><span>Position stated</span></div>
+<div class="gate m"><small>Employment</small><b>Meets</b><span>Full-time</span></div>
+<div class="gate p"><small>Location</small><b>Partial</b><span>Outside preferred area, relocation open</span></div>
+<div class="gate m"><small>Arrangement</small><b>Meets</b><span>Hybrid</span></div>
+<div class="gate m"><small>Must-haves</small><b>Meets</b><span>All required items matched</span></div>
+</div></div></div>
+
+<section class="wrap sec" id="fit">
+<h3><span class="n">03</span>Fit</h3>
+<p>This is the skills side of the story. A gauge shows overall fit, and a radar breaks it into six weighted dimensions: technical skills, functional work, industry, leadership, seniority, and education. It tells me quickly whether a role is strong across the board or only in one area.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span>
+<div class="radarw"><svg id="radar" viewBox="-30 0 360 280" role="img" aria-label="Radar of six fit dimensions"></svg><div id="dims"></div></div>
+<div class="cap">OVERALL FIT 84 = WEIGHTED SUM OF THE SIX SCORES</div></div></div>
+
+<section class="wrap sec" id="needs">
+<h3><span class="n">04</span>Needs</h3>
+<p>Every requirement in the posting is listed and matched against my real experience, marked Strong, Partial, Gap, or Not verified, with a short note of evidence. Required and preferred items are kept apart, so I can see what could screen me out and what is simply nice to have.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span><div class="scroll"><table>
+<thead><tr><th>Requirement</th><th>Type</th><th>Match</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>8+ years in customer analytics</td><td>Required</td><td><span class="pill g">Strong</span></td><td>Years of customer and marketing analytics across three industries</td></tr>
+<tr><td>Own experimentation program</td><td>Required</td><td><span class="pill g">Strong</span></td><td>Ran A/B programs end to end with product and engineering</td></tr>
+<tr><td>Lead a team of analysts</td><td>Required</td><td><span class="pill w">Partial</span></td><td>Led initiatives and mentored analysts, no formal reports</td></tr>
+<tr><td>Retail or e-commerce domain</td><td>Preferred</td><td><span class="pill w">Partial</span></td><td>Adjacent consumer and subscription work</td></tr>
+<tr><td>Marketing mix modeling</td><td>Preferred</td><td><span class="pill b">Gap</span></td><td>Not in work history</td></tr>
+<tr><td>Cloud data warehouse</td><td>Preferred</td><td><span class="pill a">Not verified</span></td><td>Listed skill, years not confirmed</td></tr>
+</tbody></table></div></div></div>
+
+<section class="wrap sec" id="gaps">
+<h3><span class="n">05</span>Gaps</h3>
+<p>This section sorts what is missing by how much it matters and how fixable it is. For each gap there is an honest way to address it, whether that is framing adjacent experience, mentioning it lightly, or asking about it in the first call. It keeps me prepared without overclaiming.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span><div class="scroll"><table>
+<thead><tr><th>Gap</th><th>Impact</th><th>Fixable</th><th>How I handle it</th></tr></thead>
+<tbody>
+<tr><td>Marketing mix modeling</td><td><span class="pill w">Medium</span></td><td><span class="pill g">Quick</span></td><td>Frame measurement work as transferable</td></tr>
+<tr><td>Formal people management</td><td><span class="pill b">High</span></td><td><span class="pill w">Slow</span></td><td>Light, honest mention of mentoring and leading initiatives</td></tr>
+<tr><td>Retail domain depth</td><td><span class="pill g">Low</span></td><td><span class="pill g">Quick</span></td><td>Ask about it in the first call</td></tr>
+</tbody></table></div></div></div>
+
+<section class="wrap sec" id="pay">
+<h3><span class="n">06</span>Pay</h3>
+<p>When a posting states pay, I see the posted range, its midpoint, and my floor on one track. At a glance I know whether the range clears the bar, sits near it, or falls short. It also shows location and work arrangement alongside, since they shape the real value of the offer.</p>
+</section>
+<div class="wide"><div class="fig pay"><span class="sample">Sample data</span>
+<div class="eq"><div><small>Posted range</small><b>$175K to $205K</b></div><div><small>Midpoint</small><b>$190K</b></div><div><small>Your floor</small><b>$150K</b></div></div>
+<svg viewBox="0 0 640 110" role="img" aria-label="Pay range against floor on a track from 120K to 235K"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#4fa3ff"/><stop offset="1" stop-color="#8e6bff"/></linearGradient></defs>
+<rect x="20" y="46" width="600" height="18" rx="9" fill="var(--line)"/>
+<rect x="307" y="46" width="157" height="18" rx="9" fill="url(#pg)"/>
+<line x1="176.5" y1="30" x2="176.5" y2="82" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text x="176.5" y="22" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-size="13" font-weight="700" fill="var(--warn)">Floor $150K</text>
+<text x="307" y="94" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="var(--mute)">$175K</text>
+<text x="464" y="94" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="var(--mute)">$205K</text>
+<text x="20" y="94" font-family="JetBrains Mono,monospace" font-size="12" fill="var(--mute)">$120K</text>
+<text x="620" y="94" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="var(--mute)">$235K</text></svg>
+<div class="cap">THE POSTED RANGE CLEARS THE FLOOR BY $25K AT ITS LOW END</div></div></div>
+
+<section class="wrap sec" id="plan">
+<h3><span class="n">07</span>Plan</h3>
+<p>This is my preparation sheet for the role: the keywords the posting repeats, the achievements worth leading with, and the questions to ask the recruiter or hiring manager. It turns an evaluation into a ready conversation.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span>
+<div class="cr" style="grid-template-columns:130px 1fr;margin-bottom:12px"><div class="lab">Keywords</div><div class="chips"><span class="pill a">customer segmentation</span><span class="pill a">experimentation</span><span class="pill a">lifecycle analytics</span><span class="pill a">stakeholder partnership</span></div></div>
+<div class="cr" style="grid-template-columns:130px 1fr;margin-bottom:12px"><div class="lab">Lead with</div><div>The experimentation program that changed a roadmap decision, then the cross-team dashboard rollout</div></div>
+<div class="cr" style="grid-template-columns:130px 1fr"><div class="lab">Ask</div><div>How is the analytics team structured, and what does success look like in the first 90 days?</div></div>
+</div></div>
+
+<section class="wrap sec" id="files">
+<h3><span class="n">08</span>Files</h3>
+<p>The tailored resume, the editable Word version, the cover letter, and the merged PDF all live here, with a preview of each page and a download button. Everything I send for a role is in one place, built from the same evaluation.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span>
+<div class="gates">
+<div class="gate"><small>PDF · 2 pages</small><b>Tailored resume</b></div>
+<div class="gate"><small>DOCX</small><b>Resume, editable</b></div>
+<div class="gate"><small>PDF · 1 page</small><b>Cover letter</b></div>
+<div class="gate"><small>PDF · 3 pages</small><b>Merged package</b></div>
+</div></div></div>
+
+<section class="wrap sec" id="compare">
+<h3><span class="n">09</span>Compare</h3>
+<p>I can pick any two roles from searchable dropdowns and see them side by side: worth score, skills fit, targeting, pay against my floor, gates met, and the biggest gaps. It makes a close decision between two good options much easier.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data · try it</span>
+<div class="sel"><select id="sa" aria-label="First role"></select><select id="sb" aria-label="Second role"></select></div>
+<div class="leg"><span><u style="background:#4b49e8"></u><span id="la"></span></span><span><u style="background:#1aa6a0"></u><span id="lb"></span></span></div>
+<div class="cmp" id="cmp"></div></div></div>
+
+<section class="wrap sec" id="trends">
+<h3><span class="n">10</span>Trends</h3>
+<p>Trends looks across every job I have evaluated. It shows which requirements I most often miss or only partly meet, and which keywords show up again and again. That tells me where to build skills and what to put in front of every employer.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data · 12 evaluated roles</span>
+<div class="leg" style="margin-bottom:12px">Requirements missed or only partly met, roles out of 12</div>
+<div id="trn"></div>
+<div class="chips" style="margin-top:16px"><span class="pill a">experimentation · 10</span><span class="pill a">stakeholder management · 9</span><span class="pill a">SQL · 9</span><span class="pill a">forecasting · 6</span></div></div></div>
+
+<section class="wrap sec" id="pipeline">
+<h3><span class="n">11</span>Pipeline and search</h3>
+<p>Every role sits in one ranked list that I can filter by verdict, sponsorship, and work arrangement, or sort by worth. A search box at the top finds any company or title instantly, so even a long list stays easy to work with.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data · try it</span>
+<div class="tools"><input type="search" id="q" placeholder="Search company or title" aria-label="Search company or title"><div class="chips" id="vf"></div></div>
+<div class="scroll"><table><thead><tr><th>Company</th><th>Role</th><th>Worth</th><th>Verdict</th></tr></thead><tbody id="pt"></tbody></table></div>
+<div class="cap" id="pc"></div></div></div>
+
+<section class="wrap sec" id="modes">
+<h3><span class="n">12</span>Light and dark mode</h3>
+<p>The whole dashboard works in a dark glass look or a light one, on desktop and on my phone. One tap switches between them, and nothing else about it changes.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data</span><div class="dock">
+<div class="mini d"><div class="t">Dark</div><div class="bx">88% Strongly Apply<span>Brightwave Retail</span></div><div class="bx">Pay clears floor<span>$175K to $205K</span></div></div>
+<div class="mini l"><div class="t">Light</div><div class="bx">88% Strongly Apply<span>Brightwave Retail</span></div><div class="bx">Pay clears floor<span>$175K to $205K</span></div></div>
+</div></div></div>
+
+<section class="wrap sec" id="score">
+<h2 style="margin-top:0">The score that matters</h2>
+<p>Skills fit alone is misleading. A role can match my skills at 90 percent and still be a bad move because of pay, location, or work arrangement.</p>
+<p>So the headline number is an Application Worth score. Half is skills fit. Half is how well the role matches what I actually want: pay, location, work arrangement, employment type, and the rules that are non-negotiable for me. Caps keep a great skills match from hiding a deal-breaker. And anything the posting does not state is left out of the math and flagged as "still to research." It never gets guessed.</p>
+</section>
+<div class="wide"><div class="fig"><span class="sample">Sample data · drag to see the caps</span>
+<div class="eq"><div><small>Skills fit</small><b id="vf1">90</b></div><div class="op">+</div><div><small>Targeting</small><b id="vt1">40</b></div><div class="op">=</div><div><small>Application worth</small><b id="vw1">65</b></div></div>
+<div style="display:grid;gap:12px;margin-top:16px">
+<label style="font:600 13px var(--display)">Skills fit <input id="sf" type="range" min="40" max="100" value="90" style="width:100%;accent-color:var(--accent)"></label>
+<label style="font:600 13px var(--display)">Targeting <input id="st" type="range" min="0" max="100" value="40" style="width:100%;accent-color:var(--accent)"></label>
+<label style="font:600 14px var(--body);display:flex;gap:8px;align-items:center"><input id="sm" type="checkbox"> Pay misses my floor</label></div>
+<div class="cap" id="swn"></div></div></div>
+
+<section class="wrap sec">
+<h2 style="margin-top:0">Honest by design</h2>
+<div class="quote">The rule I care about most: never claim what I have not done.</div>
+<p>When a role asks for something I do not have, the tool stops and asks me how to handle it. I can frame it as transferable, mention it lightly, tell it I have real experience, or leave it out. It follows my choice exactly, and it never invents a skill to win a keyword match.</p>
+</section>
+
+<section class="wrap sec">
+<h2 style="margin-top:0">What I learned</h2>
+<ul class="l">
+<li><b>Decide first, dashboard second.</b> The scoring rules came before any design, and that is why the output is useful.</li>
+<li><b>Rules beat prompts.</b> Every time I corrected the tool, I turned the correction into a standing rule so I never had to repeat myself.</li>
+<li><b>Design is part of the product.</b> The first version looked like a spreadsheet. I iterated to a dark glass-style layout with a Compare view, light mode, and a mobile layout I can use on my phone.</li>
+<li><b>Privacy needs a plan.</b> Personal targets stay private, and the examples in this post use sample data only.</li>
+</ul>
+<h2>Where it is going</h2>
+<ul class="l">
+<li>A daily job scout that finds matching roles and feeds them straight into the dashboard</li>
+<li>Pipeline analytics to test the model itself: which score bands actually turn into interviews?</li>
+<li>A version other job seekers can use, with their data staying theirs</li>
+</ul>
+<p>The test of any analytics product is whether it changes a decision. This one has already changed mine: I spend less time on roles that look good on paper and more time on the ones that fit.</p>
+<p>If you are building something similar, I would love to hear what you would weigh in your own score.</p>
+<div class="quote close">A job search is exhausting, and it is easy to ask why you should spend this much time studying a role before you apply. Trust me, it is worth it. A few minutes of honest analysis on pay, sponsorship and real fit saves you from weeks spent on the wrong jobs, and it puts your best effort where it can actually pay off.</div>
+<div class="tags">#JobSearch #Analytics #AI #Claude #BuildInPublic</div>
+</section>
+</main>
+<div class="foot">Every number, company and role shown in the visuals is sample data.</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var root=document.documentElement;
+$('tg').addEventListener('click',function(){var d=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');root.setAttribute('data-theme',d==='dark'?'light':'dark')});
+addEventListener('scroll',function(){var h=document.documentElement;$('bar').style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%'},{passive:true});
+/* radar */
+var D=[['Technical skills',25,88],['Functional work',20,85],['Industry and domain',15,80],['Leadership',15,82],['Seniority',15,86],['Education',10,75]];
+var cx=150,cy=140,R=95,s='',i,a,k;
+for(k=1;k<=4;k++){var p=[];for(i=0;i<6;i++){a=-Math.PI/2+i*Math.PI/3;p.push((cx+R*k/4*Math.cos(a)).toFixed(1)+','+(cy+R*k/4*Math.sin(a)).toFixed(1))}s+='<polygon points="'+p.join(' ')+'" fill="none" stroke="var(--line)"/>'}
+var q=[],lab='';
+for(i=0;i<6;i++){a=-Math.PI/2+i*Math.PI/3;s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a)).toFixed(1)+'" y2="'+(cy+R*Math.sin(a)).toFixed(1)+'" stroke="var(--line)"/>';
+q.push((cx+R*D[i][2]/100*Math.cos(a)).toFixed(1)+','+(cy+R*D[i][2]/100*Math.sin(a)).toFixed(1));
+var lx=cx+(R+22)*Math.cos(a),ly=cy+(R+18)*Math.sin(a),an=Math.abs(Math.cos(a))<.2?'middle':(Math.cos(a)>0?'start':'end');
+lab+='<text x="'+lx.toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" text-anchor="'+an+'" font-size="11" font-family="Bricolage Grotesque,sans-serif" font-weight="600" fill="var(--mute)">'+['Technical','Functional','Industry','Leadership','Seniority','Education'][i]+'</text>'}
+s+='<polygon points="'+q.join(' ')+'" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2"/>'+lab;
+$('radar').innerHTML=s;
+var dh='',tot=0;D.forEach(function(d){tot+=d[1]*d[2]/100;dh+='<div class="dim"><span>'+d[0]+' · '+d[1]+'%</span><em>'+d[2]+'</em><i><s style="width:'+d[2]+'%"></s></i></div>'});
+$('dims').innerHTML=dh;
+/* compare */
+var J=[['Brightwave Retail','Director, Customer Analytics',88,84,92,190,6,'None'],['Harbor & Pine Foods','Senior Analytics Manager',84,82,86,168,6,'None'],['Cinder Labs','Head of Growth Analytics',81,80,82,172,5,'Formal people management'],['Northlake Health','Manager, Data Science',78,76,80,160,5,'Healthcare domain'],['Orchard Travel','Manager, Marketing Analytics',76,74,78,158,4,'Travel domain'],['Tidewater Logistics','Analytics Manager',74,72,76,155,4,'Supply chain depth'],['Fernhill Insurance','Senior Manager, Analytics',72,70,74,152,4,'Actuarial context'],['Quillstone Software','Principal Product Analyst',69,68,70,150,3,'Product depth'],['Vantage Mobility','Director, Analytics',63,66,60,140,3,'Pay below floor'],['Alderwood Financial','Director, Customer Insights',58,70,46,138,2,'Sponsorship'],['Skyforge Media','Lead Marketing Analyst',52,64,40,130,2,'Seniority'],['Redfern Energy','Senior Data Analyst',41,60,30,120,2,'No sponsorship']];
+var sa=$('sa'),sb=$('sb'),o='';J.forEach(function(j,n){o+='<option value="'+n+'">'+j[0]+'</option>'});sa.innerHTML=o;sb.innerHTML=o;sa.value=0;sb.value=2;
+function bar(v,c,max){return '<div><i style="width:'+Math.max(2,100*v/max)+'%;background:'+c+'"></i><b>'+v+'</b></div>'}
+function cmp(){var A=J[sa.value],B=J[sb.value];$('la').textContent=A[0];$('lb').textContent=B[0];
+var rows=[['Worth',2,100,'%'],['Skills fit',3,100,''],['Targeting',4,100,''],['Pay midpoint',5,220,'K'],['Gates met of 6',6,6,'']],h='';
+rows.forEach(function(r){h+='<div class="cr"><div class="lab">'+r[0]+'</div><div class="bars">'+bar(A[r[1]],'#4b49e8',r[2])+bar(B[r[1]],'#1aa6a0',r[2])+'</div></div>'});
+h+='<div class="cr"><div class="lab">Biggest gap</div><div>'+A[7]+' &nbsp;·&nbsp; '+B[7]+'</div></div>';$('cmp').innerHTML=h}
+sa.addEventListener('change',cmp);sb.addEventListener('change',cmp);cmp();
+/* trends */
+var T=[['Experimentation platform ownership',10],['Formal people management',9],['Marketing mix modeling',8],['Industry domain depth',7],['Forecasting at scale',6],['Cloud warehouse years',4]],th='';
+T.forEach(function(t){th+='<div class="tr"><span>'+t[0]+'</span><i><s style="width:'+t[1]/12*100+'%"></s></i><em>'+t[1]+'</em></div>'});$('trn').innerHTML=th;
+/* pipeline */
+var F='All',vs=function(w){return w>=80?'Strongly Apply':w>=65?'Apply Strategically':w>=50?'Apply with Caution':'Do Not Prioritize'},cl=function(w){return w>=80?'g':w>=65?'a':w>=50?'w':'b'};
+['All','Strongly Apply','Apply Strategically','Apply with Caution','Do Not Prioritize'].forEach(function(n){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.setAttribute('aria-pressed',n==='All');b.addEventListener('click',function(){F=n;[].forEach.call($('vf').children,function(c){c.setAttribute('aria-pressed',c===b)});draw()});$('vf').appendChild(b)});
+function draw(){var t=$('q').value.toLowerCase().trim(),h='',c=0;J.forEach(function(j){var v=vs(j[2]);if((F==='All'||F===v)&&(!t||(j[0]+' '+j[1]).toLowerCase().indexOf(t)>-1)){c++;h+='<tr><td><b>'+j[0].replace('&','&amp;')+'</b></td><td>'+j[1]+'</td><td>'+j[2]+'</td><td><span class="pill '+cl(j[2])+'">'+v+'</span></td></tr>'}});
+$('pt').innerHTML=h||'<tr><td colspan="4">No roles match.</td></tr>';$('pc').textContent=c+' OF '+J.length+' SHOWN'}
+$('q').addEventListener('input',draw);draw();
+/* score sim */
+function sim(){var f=+$('sf').value,t=+$('st').value,m=$('sm').checked,w=Math.round((f+t)/2),n='Half skills fit, half targeting.';if(m&&w>59){w=59;n='Cap applied: a pay miss holds the score at 59 or below, however strong the skills fit.'}else if(m){n='Pay miss noted, the score is already under the 59 cap.'}
+$('vf1').textContent=f;$('vt1').textContent=t;$('vw1').textContent=w+' · '+vs(w);$('swn').textContent=n.toUpperCase()}
+['sf','st','sm'].forEach(function(i){$(i).addEventListener('input',sim)});sim();
+})();
+</script>
+</body>
+</html>
