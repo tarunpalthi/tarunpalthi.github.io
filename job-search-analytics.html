@@ -30,7 +30,15 @@ p{margin:0 0 18px}
 .lede{font-size:22px;color:var(--ink)}
 .by{font:500 14px var(--display);color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
 .by b{color:var(--ink)}
-.nar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 30px}.nar b{font:600 13px var(--display);color:var(--ink);white-space:nowrap}.nar span{font:500 12px var(--display);color:var(--mute)}.nar audio{flex:1 1 260px;min-width:0;width:100%;height:36px}
+.nar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 30px}
+.nar-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-family:var(--display)}
+.nar-h b{font-weight:600;font-size:14px;color:var(--ink)}.nar-h span{font-weight:500;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nar-r{display:flex;align-items:center;gap:14px}
+.nar-b{width:52px;height:52px;border-radius:50%;border:0;padding:0;flex:none;background:var(--accent);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nar-b svg{width:22px;height:22px;fill:currentColor}.nar-b .pa{display:none}.nar.on .nar-b .pl{display:none}.nar.on .nar-b .pa{display:block}
+.nar-w{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:2px;cursor:pointer;touch-action:none;border-radius:8px}
+.nar-w i{flex:1 1 0;min-width:2px;max-width:4px;border-radius:2px;background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.nar-w i.d{background:var(--accent)}
 
 .sec{padding-top:46px;border-top:1px solid var(--line);margin-top:46px}
 .sec:first-of-type{margin-top:30px}
@@ -116,7 +124,7 @@ ul.l li b{font-family:var(--display)}
 <header class="wrap">
 <h1>I turned my job search into an analytics product. Here is what I built and where it is going</h1>
 <div class="by"><b>Tarun Palthi</b><span>·</span><span>Analytics leader</span><span>·</span><span>All visuals use sample data and fictional companies</span></div>
-<div class="nar"><div><b>Listen to this article</b> <span>7 min · narrated in Jacob's AI voice</span></div><audio controls preload="none" src="article-narration.mp3" aria-label="Audio narration of this article"></audio></div>
+<div class="nar" id="nar"><div class="nar-h"><b>Listen to this article</b><span id="nt">0:00 / 0:00</span></div><div class="nar-r"><button class="nar-b" id="nb" type="button" aria-label="Play narration"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg></button><div class="nar-w" id="nw" role="slider" tabindex="0" aria-label="Narration progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div><audio id="na" preload="metadata" src="article-narration.mp3"></audio></div>
 <p class="lede">A job search is a messy data problem. Postings live in browser tabs, notes live in my head, and every role gets judged by gut feel on a different day. After years of building dashboards and running experiments for a living, I realized I was treating my own search like the thing I tell stakeholders not to do: deciding without a framework.</p>
 <p class="lede">So I built one, with Claude.</p>
 </header>
@@ -350,6 +358,24 @@ function sim(){var f=+$('sf').value,t=+$('st').value,m=$('sm').checked,w=Math.ro
 $('vf1').textContent=f;$('vt1').textContent=t;$('vw1').textContent=w+' · '+vs(w);$('swn').textContent=n.toUpperCase()}
 ['sf','st','sm'].forEach(function(i){$(i).addEventListener('input',sim)});sim();
 })();
+</script>
+<script>
+(function(){var a=document.getElementById('na'),w=document.getElementById('nw'),btn=document.getElementById('nb'),box=document.getElementById('nar'),t=document.getElementById('nt');if(!a||!w)return;
+var H=[.25,.4,.3,.5,.35,.6,.8,1,.55,.35,.45,.4,.3,.85,1,.7,.9,.5,.4,.55,.35,.45,.3,.95,.6,.4,.5,.3,.45,.7,.85,.4,.55,.3],bars=[],n=0;
+function f(x){x=Math.floor(x||0);return Math.floor(x/60)+':'+('0'+x%60).slice(-2)}
+function build(){var c=Math.max(24,Math.floor((w.clientWidth+2)/5));if(c===n)return;n=c;w.textContent='';bars=[];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.height=Math.round(H[(i*3)%H.length]*44+4)+'px';w.appendChild(e);bars.push(e)}draw()}
+function draw(){var d=a.duration||0,p=d?a.currentTime/d:0,k=Math.floor(p*n);for(var i=0;i<bars.length;i++)bars[i].className=i<k?'d':'';t.textContent=f(a.currentTime)+' / '+f(d);w.setAttribute('aria-valuenow',Math.round(p*100));w.setAttribute('aria-valuetext',f(a.currentTime)+' of '+f(d))}
+function seek(x){var r=w.getBoundingClientRect(),p=Math.max(0,Math.min(1,(x-r.left)/r.width));if(a.duration){a.currentTime=p*a.duration;draw()}}
+btn.addEventListener('click',function(){a.paused?a.play():a.pause()});
+a.addEventListener('play',function(){box.classList.add('on');btn.setAttribute('aria-label','Pause narration')});
+a.addEventListener('pause',function(){box.classList.remove('on');btn.setAttribute('aria-label','Play narration')});
+a.addEventListener('ended',function(){a.currentTime=0;draw()});
+['timeupdate','loadedmetadata','durationchange','seeked'].forEach(function(v){a.addEventListener(v,draw)});
+var drag=false;w.addEventListener('pointerdown',function(e){drag=true;w.setPointerCapture(e.pointerId);seek(e.clientX)});
+w.addEventListener('pointermove',function(e){if(drag)seek(e.clientX)});
+w.addEventListener('pointerup',function(){drag=false});w.addEventListener('pointercancel',function(){drag=false});
+w.addEventListener('keydown',function(e){var d=a.duration||0;if(!d)return;if(e.key==='ArrowRight'){a.currentTime=Math.min(d,a.currentTime+10)}else if(e.key==='ArrowLeft'){a.currentTime=Math.max(0,a.currentTime-10)}else if(e.key===' '||e.key==='Enter'){e.preventDefault();a.paused?a.play():a.pause()}else return;e.preventDefault();draw()});
+if(window.ResizeObserver)new ResizeObserver(build).observe(w);else window.addEventListener('resize',build);build()})();
 </script>
 </body>
 </html>
